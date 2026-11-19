@@ -16,7 +16,7 @@ curl.exe --ipv4 --noproxy '*' --fail --silent --show-error https://api.ipify.org
 
 ## Deploy and verify
 
-Run these PowerShell commands from the HW-8 directory. Wait for `READY` before running verification. Creating the VMs, NAT, and load balancer starts Google Cloud usage charges.
+Run these PowerShell commands from the assignment source directory. Wait for `READY` before running verification. Creating the VMs, NAT, and load balancer starts Google Cloud usage charges.
 
 ```powershell
 py -3 .\deploy.py plan
@@ -57,7 +57,7 @@ Each transition has a 60-second deadline. On timeout the runner stops sending te
 
 ## Generate the report
 
-Install ReportLab locally to rebuild the PDF. Pass the GitHub link to the published HW-8 source folder and the author name. The generator uses the latest completed trial by default. Use `--evidence` to select a specific run.
+Install ReportLab locally to rebuild the PDF. Pass the GitHub link to the published `hw-8` source folder and the author name. Use `--bu-id` to include a BU ID in the PDF and `--evidence` to select a specific run. The generator uses the latest completed trial by default.
 
 ```powershell
 py -3 -m pip install reportlab

@@ -20,6 +20,7 @@ try:
 except ImportError as error:
     raise SystemExit("PDF generation requires ReportLab. Install it with py -3 -m pip install reportlab.") from error
 
+REPORT_TITLE = "CS528 Homework 8"
 INK = colors.HexColor("#14283C")
 MUTED = colors.HexColor("#455C70")
 BLUE = colors.HexColor("#245EAA")
@@ -132,17 +133,20 @@ def timeline(rows, run):
     return drawing
 
 
-def setup_page(run, url, author):
+def setup_page(run, url, author, bu_id=None):
     health = run["healthCheck"]
     a, b = run["zones"]
     path = health["httpHealthCheck"]["requestPath"]
     port = health["httpHealthCheck"]["port"]
     day = instant(run["stop"]["afterAtUtc"]).strftime("%B %d, %Y")
     source = escape(url, quote=True)
+    attribution = [author]
+    if bu_id:
+        attribution.append(f"BU ID: {bu_id}")
+    attribution.append(day)
     return [
-        para("CS 528  /  HOMEWORK 8", "label"),
-        para("Load balancer failover", "title"),
-        para(f"{escape(author)} &nbsp; | &nbsp; {day}", "small"),
+        para(REPORT_TITLE, "title"),
+        para(" &nbsp; | &nbsp; ".join(escape(item) for item in attribution), "small"),
         para(f"Two copies of the HW-4 Python web server serve the same Cloud Storage dataset in "
              f"<b>{escape(run['region'])}</b>. Each response carries <b>X-Backend-Zone</b> "
              "from the serving VM's Compute Engine metadata. The client records which backend "
@@ -159,7 +163,7 @@ def setup_page(run, url, author):
         ), [116, 384]),
         para("Reproduce the deployment and experiment", "heading"),
         para("Install Python 3.10 or newer and the Google Cloud CLI. Authenticate with "
-             "<b>gcloud auth login</b> and open the HW-8 source folder. Copy <b>config.example.json</b> "
+             "<b>gcloud auth login</b> and open the <b>hw-8</b> source folder. Copy <b>config.example.json</b> "
              "to <b>config.json</b> and fill in the project, account, existing dataset bucket, and "
              "the workstation's public IPv4 address. The dataset bucket uses uniform bucket-level "
              "access. Use an account with project provisioning and IAP SSH permissions."),
@@ -235,11 +239,11 @@ def page_footer(canvas, document):
     canvas.line(50, 39, 562, 39)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(50, 26, "CS 528   /   Homework 8")
+    canvas.drawString(50, 26, REPORT_TITLE)
     canvas.drawRightString(562, 26, f"{document.page}")
 
 
-def build(evidence, output, url, author):
+def build(evidence, output, url, author, bu_id=None):
     run = json.loads((evidence / "summary.json").read_text(encoding="utf-8"))
     if run["status"] != "completed":
         raise ValueError("Choose evidence from a completed failover run.")
@@ -247,17 +251,18 @@ def build(evidence, output, url, author):
     if len(rows) != run["phases"]["total"]["attempts"]:
         raise ValueError("The summary and request log have different attempt counts.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    document = SimpleDocTemplate(str(output), pagesize=letter, title="CS 528 Homework 8 - Load Balancer Failover",
+    document = SimpleDocTemplate(str(output), pagesize=letter, title=REPORT_TITLE,
                                  author=author, leftMargin=50, rightMargin=50, topMargin=44, bottomMargin=51)
-    document.build(setup_page(run, url, author) + [PageBreak()] + results_page(run, rows),
+    document.build(setup_page(run, url, author, bu_id) + [PageBreak()] + results_page(run, rows),
                    onFirstPage=page_footer, onLaterPages=page_footer)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", type=Path, help="failover evidence directory (default: latest completed run)")
-    parser.add_argument("--source-url", required=True, help="GitHub URL for the HW-8 source folder")
+    parser.add_argument("--source-url", required=True, help="GitHub URL for the hw-8 source folder")
     parser.add_argument("--author", required=True)
+    parser.add_argument("--bu-id", help="BU ID to print under the report title")
     parser.add_argument("--output", type=Path, default=ROOT / "output" / "pdf" / "CS528-HW8-Report.pdf")
     args = parser.parse_args()
     url = urlsplit(args.source_url)
@@ -267,7 +272,7 @@ def main():
                                       if (path / "summary.json").is_file()), None)
     if evidence is None:
         parser.error("Run failover.py to collect the measured results first.")
-    build(evidence, args.output, args.source_url, args.author)
+    build(evidence, args.output, args.source_url, args.author, args.bu_id)
     print(args.output.resolve())
 
 
