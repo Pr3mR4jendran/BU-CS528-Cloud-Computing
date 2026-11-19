@@ -1,0 +1,11 @@
+/config.json
+/state.json
+/state.json.tmp
+/.deployment.lock
+/evidence/
+/output/
+/tmp/
+/CS528-HW_8.pdf
+/.venv/
+__pycache__/
+*.pyc

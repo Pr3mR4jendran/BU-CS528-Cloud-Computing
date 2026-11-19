@@ -1,0 +1,12 @@
+{
+  "projectId": "YOUR_PROJECT_ID",
+  "account": "YOUR_SIGNED_IN_EMAIL",
+  "bucketName": "YOUR_EXISTING_DATASET_BUCKET",
+  "objectPrefix": "pages/",
+  "maxFileIndex": 11999,
+  "region": "us-central1",
+  "zones": ["us-central1-a", "us-central1-b"],
+  "machineType": "e2-micro",
+  "port": 8080,
+  "clientIp": "YOUR_WORKSTATION_PUBLIC_IPV4"
+}
