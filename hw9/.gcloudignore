@@ -1,0 +1,6 @@
+*
+!.dockerignore
+!Dockerfile
+!requirements.txt
+!server.py
+!service.py
